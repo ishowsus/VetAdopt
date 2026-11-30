@@ -1,5 +1,8 @@
+// FILE: src/App.jsx
 import { Routes, Route, Navigate, useNavigate, useLocation } from "react-router-dom";
 import { useEffect, useRef, useState } from "react";
+import { onAuthStateChanged } from "firebase/auth";
+import { auth } from "./firebase";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
 import EnhancedChatbot from "./components/EnhancedChatbot";
@@ -123,6 +126,20 @@ function App() {
       window.removeEventListener("storage", handleStorage);
     };
   }, []);
+
+  // If Firebase has no session (expired, signed out elsewhere, or "remember me" was off and the
+  // browser was closed) but a cached user is still saved, drop the cache so the app never thinks
+  // someone is logged in when they aren't.
+  useEffect(
+    () =>
+      onAuthStateChanged(auth, (fbUser) => {
+        if (!fbUser && localStorage.getItem("user")) {
+          localStorage.removeItem("user");
+          window.dispatchEvent(new Event("authChange"));
+        }
+      }),
+    []
+  );
 
   // After a fresh login, send the user to their role's landing page —
   // /adopt for adopters, their dashboard for admin/vet/shelter — whatever

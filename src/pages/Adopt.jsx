@@ -107,6 +107,16 @@ const months = (ageStr) => {
   return n; // "N months" / bare number
 };
 
+// "8 months", "2 years", "2 yrs 3 mo"... Anything that isn't a number (like "Adult") is shown as written.
+const formatAge = (ageStr) => {
+  const m = months(ageStr);
+  if (m === null) return ageStr ? String(ageStr) : "";
+  if (m < 24) return `${m} month${m === 1 ? "" : "s"}`;
+  const y = Math.floor(m / 12);
+  const rest = m % 12;
+  return `${y} year${y === 1 ? "" : "s"}${rest ? ` ${rest} mo` : ""}`;
+};
+
 // Firestore Timestamp, plain {seconds,...}, or the ISO string your posting
 // form writes — normalized to millis so "newest first" can sort client-side
 // without needing a Firestore orderBy (and the composite index that requires).
@@ -417,6 +427,7 @@ const EmbeddedStyles = () => (
     .pc3-card:hover .pc3-img { transform: scale(1.04); }
     .pc3-badge { position: absolute; top: 12px; left: 12px; padding: 4px 11px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; box-shadow: 0 2px 8px rgba(0,0,0,.12); }
     .pc3-heart { position: absolute; top: 10px; right: 10px; width: 38px; height: 38px; display: grid; place-items: center; border: none; border-radius: 50%; background: rgba(255,255,255,0.94); font-size: 1.2rem; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.14); }
+    .pc3-age { position: absolute; left: 12px; bottom: 12px; padding: 5px 12px; border-radius: 999px; background: rgba(255,255,255,0.94); color: #0b5457; font-size: 0.8rem; font-weight: 700; box-shadow: 0 2px 8px rgba(0,0,0,.14); }
     .pc3-heart { padding: 0; line-height: 0; transition: transform .15s ease; }
     .pc3-heart:hover { transform: scale(1.1); }
     .pc3-heart.on svg { animation: heartPop .32s ease; }
@@ -550,7 +561,8 @@ function PetCard({ pet, poster, onExpand, index, saved, onToggleSave }) {
   const img = usePetImage(pet);
   const badge = pet.badge || pet.status || "Available";
   const where = pet.city || pet.location;
-  const facts = [pet.breed || pet.type, pet.age, where].filter(Boolean).join(" • ");
+  const ageText = formatAge(pet.age);
+  const facts = [pet.breed || pet.type, where].filter(Boolean).join(" • ");
   const tags = Array.isArray(pet.tags) ? pet.tags.filter(Boolean).slice(0, 3) : [];
   const symbol = GENDER_SYMBOL[String(pet.gender || "").toLowerCase()];
 
@@ -566,6 +578,7 @@ function PetCard({ pet, poster, onExpand, index, saved, onToggleSave }) {
       <div className="pc3-photo">
         <img className="pc3-img" src={img.src} alt={`${pet.name}${pet.breed ? `, ${pet.breed}` : ""}`} loading="lazy" onError={img.onError} />
         <span className="pc3-badge" style={badgeStyle(badge)}>{badge}</span>
+        {ageText && <span className="pc3-age">🎂 {ageText}</span>}
         <button
           type="button"
           className={`pc3-heart ${saved ? "on" : ""}`}
@@ -754,13 +767,13 @@ function ExpandedPetPanel({ pet, poster, user, applied, authVersion, onClose, on
           ) : (
             <>
               <p className="pc2-sub">
-                {[pet.breed || pet.type, pet.gender, pet.age].filter(Boolean).join(" · ")}
+                {[pet.breed || pet.type, pet.gender, formatAge(pet.age)].filter(Boolean).join(" · ")}
               </p>
               <h3 className="pc2-open-name">{pet.name}</h3>
 
               <dl className="pc2-details">
                 <div><dt>Species</dt><dd>{pet.type || "—"}</dd></div>
-                <div><dt>Age group</dt><dd>{ageBucket(pet) || "—"}</dd></div>
+                <div><dt>Age</dt><dd>{formatAge(pet.age) ? `${formatAge(pet.age)}${ageBucket(pet) ? ` · ${ageBucket(pet)}` : ""}` : ageBucket(pet) || "—"}</dd></div>
                 <div><dt>Gender</dt><dd>{pet.gender || "—"}</dd></div>
                 <div><dt>Breed</dt><dd>{pet.breed || "—"}</dd></div>
               </dl>
