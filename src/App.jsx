@@ -5,7 +5,6 @@ import { onAuthStateChanged } from "firebase/auth";
 import { auth } from "./firebase";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
-import EnhancedChatbot from "./components/EnhancedChatbot";
 import MessageNotifier from "./components/MessageNotifier";
 import RoleGuide from "./components/RoleGuide";
 import VetGate from "./components/VetGate";
@@ -342,7 +341,6 @@ function App() {
 
       <MessageNotifier user={user} />
       <RoleGuide user={user} />
-      <EnhancedChatbot user={user} />
     </div>
   );
 }

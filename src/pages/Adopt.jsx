@@ -40,6 +40,15 @@ const AGE_RANGE = {
 };
 const GENDER_SYMBOL = { male: "♂", female: "♀" };
 
+// The ✕ on exit buttons, drawn as an SVG so it stays centred.
+function CloseIcon({ size = 16 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" aria-hidden="true" focusable="false">
+      <path d="M6 6l12 12M18 6L6 18" />
+    </svg>
+  );
+}
+
 // A heart drawn as an SVG, so it sits dead-centre in its button (text hearts shift between fonts).
 function HeartIcon({ filled = false, size = 20 }) {
   return (
@@ -427,6 +436,11 @@ const EmbeddedStyles = () => (
     .pc3-card:hover .pc3-img { transform: scale(1.04); }
     .pc3-badge { position: absolute; top: 12px; left: 12px; padding: 4px 11px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; box-shadow: 0 2px 8px rgba(0,0,0,.12); }
     .pc3-heart { position: absolute; top: 10px; right: 10px; width: 38px; height: 38px; display: grid; place-items: center; border: none; border-radius: 50%; background: rgba(255,255,255,0.94); font-size: 1.2rem; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.14); }
+    /* exit buttons: red, so they read as "close" at a glance */
+    .pc2-close, .ad-modal-close { display: grid; place-items: center; width: 38px; height: 38px; padding: 0; line-height: 1; border: 2px solid #fff; border-radius: 50%; background: #dc2626; color: #fff; cursor: pointer; box-shadow: 0 4px 12px rgba(220, 38, 38, 0.4); transition: transform .15s ease, background .15s ease; }
+    .pc2-close:hover, .ad-modal-close:hover { background: #b91c1c; transform: scale(1.1) rotate(90deg); }
+    .pc2-close:focus-visible, .ad-modal-close:focus-visible { outline: 3px solid #0d6b6e; outline-offset: 3px; }
+    @media (prefers-reduced-motion: reduce) { .pc2-close, .ad-modal-close { transition: none; } .pc2-close:hover, .ad-modal-close:hover { transform: none; } }
     .pc3-age { position: absolute; left: 12px; bottom: 12px; padding: 5px 12px; border-radius: 999px; background: rgba(255,255,255,0.94); color: #0b5457; font-size: 0.8rem; font-weight: 700; box-shadow: 0 2px 8px rgba(0,0,0,.14); }
     .pc3-heart { padding: 0; line-height: 0; transition: transform .15s ease; }
     .pc3-heart:hover { transform: scale(1.1); }
@@ -743,7 +757,7 @@ function ExpandedPetPanel({ pet, poster, user, applied, authVersion, onClose, on
         exit={{ opacity: 0, y: 12, scale: 0.98 }}
         transition={{ duration: 0.25, ease: "easeOut" }}
       >
-        <button className="pc2-close" onClick={onClose} aria-label="Close">✕</button>
+        <button className="pc2-close" onClick={onClose} aria-label="Close" title="Close"><CloseIcon /></button>
 
         <div className="pc2-open-img">
           <img className="pc2-img" src={img.src} alt={pet.name || "Pet"} onError={img.onError} />
@@ -1026,7 +1040,7 @@ function AuthModal({ onClose, onSuccess }) {
   return (
     <div className="ad-modal-overlay" onClick={onClose}>
       <div className="ad-modal" ref={modalRef} onClick={(e) => e.stopPropagation()}>
-        <button className="ad-modal-close" onClick={onClose} aria-label="Close">✕</button>
+        <button className="ad-modal-close" onClick={onClose} aria-label="Close" title="Close"><CloseIcon /></button>
 
         <h2>{mode === "login" ? "Welcome back 👋" : "Create account 🐾"}</h2>
         <p className="ad-modal-sub">
